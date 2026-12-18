@@ -53,9 +53,9 @@ async def read_root(request: Request):
     try:
         state = get_state()
         return templates.TemplateResponse(
-            "index.html",
-            {
-                "request": request,
+          request=request,
+          name="index.html",
+          context={
                 "welcome": "Bem‑vindo ao portal!",
                 "xp": state.get("xp"),
                 "subscribed": state.get("subscribed"),
