@@ -3,143 +3,301 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CS Energia Solar</title>
-  <!-- Tailwind CSS CDN -->
+  <title>SunWise • Portal CS Energia Solar</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
-    // Tailwind config for dark mode colors
     tailwind.config = {
       darkMode: 'class',
       theme: {
         extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
           colors: {
             primary: '#10b981',
-            bg: '#121212',
-            card: '#18181b',
-            border: '#27272a',
-            text: '#ffffff',
+            solar: '#f59e0b',
+            bg: '#090d16',
+            card: '#111827',
+            border: '#1f2937',
           },
         },
       },
     };
   </script>
+  <style>
+    body {
+      background-color: #090d16;
+      background-image:
+        radial-gradient(ellipse 80% 50% at 50% -15%, rgba(16, 185, 129, 0.16), transparent),
+        radial-gradient(ellipse 50% 40% at 90% 10%, rgba(245, 158, 11, 0.10), transparent);
+    }
+    .glass-card {
+      background: rgba(17, 24, 39, 0.72);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+  </style>
 </head>
-<body class="bg-bg text-text min-h-screen flex flex-col items-center p-4">
-  <div class="max-w-2xl w-full">
-    <!-- Header with XP and subscription status -->
-    <div class="flex justify-between items-center mb-4">
-      <h1 class="text-3xl font-bold text-primary">Portal CS Energia Solar</h1>
-      <div class="text-sm text-right">
-        <span id="xp-display" class="block">XP: <span class="font-medium" id="xp-value">0</span></span>
-        <span id="sub-status" class="block text-primary">Não assinante</span>
-      </div>
-    </div>
-    <p class="text-center mb-8" id="welcome-msg">{{ welcome }}</p>
-
-    <!-- Upsell Card: Plano Solar Care+ -->
-    <div id="care-card" class="bg-card rounded-lg shadow-md p-6 mb-6 border border-border">
-      <h2 class="text-xl font-semibold mb-2 text-primary">Plano Solar Care+</h2>
-      <p class="mb-2">Manutenção trimestral para garantir <strong>+15% de eficiência</strong> e proteção da sua usina.</p>
-      <ul class="list-disc list-inside mb-2">
-        <li>Limpeza técnica dos módulos</li>
-        <li>Vistoria completa dos painéis</li>
-        <li>Inspeção elétrica e de conexões</li>
-      </ul>
-      <p class="mb-2"><strong>R$ 89,90/mês</strong> ou <strong>R$ 249,00/trimestre</strong></p>
-      <p class="text-sm text-primary mb-4"><span class="bg-primary text-bg px-1 rounded">Economize 30%</span> frente à visita avulsa de R$ 360,00</p>
-      <button id="subscribe-btn" class="w-full bg-primary hover:bg-primary/80 text-white font-medium py-2 px-4 rounded-md">
-        Assinar Plano Preventivo (+500 XP)
-      </button>
-    </div>
-
-    <!-- Dimensionamento Fotovoltaico -->
-    <div class="bg-card rounded-lg shadow-md p-6 mb-6 border border-border">
-      <h2 class="text-xl font-semibold mb-4 text-primary">Dimensionamento Fotovoltaico</h2>
-      <form id="calc-form" class="space-y-4">
-        <label class="block">
-          <span class="text-text">Capacidade desejada (kW)</span>
-          <input type="number" step="0.5" min="0.5" max="20" name="installed_kw" required class="mt-1 block w-full rounded-md bg-bg border border-border text-text focus:ring-primary focus:border-primary" />
-        </label>
-        <button type="submit" class="w-full bg-primary hover:bg-primary/80 text-white font-medium py-2 px-4 rounded-md">Calcular</button>
-      </form>
-      <div id="result" class="mt-4 hidden space-y-2 text-text">
-        <p>Produção anual estimada: <span id="yearly_kwh"></span> kWh</p>
-        <p>Investimento aproximado: US$ <span id="investment"></span></p>
-        <p>Economia anual: US$ <span id="annual_savings"></span></p>
-        <p>ROI (25 anos): <span id="roi"></span>%</p>
-        <button id="copy-msg" class="mt-2 bg-card hover:bg-card/80 border border-primary text-primary py-1 px-2 rounded">Copiar Mensagem</button>
-      </div>
-    </div>
-
-    <!-- Hub de Boas Práticas (3 pilares) -->
-    <div class="bg-card rounded-lg shadow-md p-6 mb-6 border border-border">
-      <h2 class="text-xl font-semibold mb-4 text-primary">Hub de Boas Práticas</h2>
-      <!-- Tabs -->
-      <div class="flex border-b border-border mb-4">
-        <button class="tab-btn px-4 py-2 text-sm font-medium text-text focus:outline-none" data-target="pilar-a">Pilar A</button>
-        <button class="tab-btn px-4 py-2 text-sm font-medium text-text focus:outline-none" data-target="pilar-b">Pilar B</button>
-        <button class="tab-btn px-4 py-2 text-sm font-medium text-text focus:outline-none" data-target="pilar-c">Pilar C</button>
-      </div>
-      <div id="pilar-a" class="tab-content hidden space-y-2">
-        <div class="bg-bg rounded p-3 border border-border">
-          <h3 class="font-medium mb-1">Onboarding Pós‑Homologação</h3>
-          <button class="mark-read btn-read bg-primary hover:bg-primary/80 text-white text-sm py-1 px-2 rounded">Marcar como lido (+XP)</button>
+<body class="text-slate-100 min-h-screen font-sans antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
+  <!-- Top Navigation -->
+  <header class="sticky top-0 z-30 border-b border-white/10 bg-[#090d16]/80 backdrop-blur-xl">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-400 to-amber-400 flex items-center justify-center shadow-lg shadow-emerald-500/20">
+          <svg class="w-5 h-5 text-slate-950" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+          </svg>
         </div>
-        <div class="bg-bg rounded p-3 border border-border">
-          <h3 class="font-medium mb-1">Monitoramento Proativo (NOC)</h3>
-          <button class="mark-read btn-read bg-primary hover:bg-primary/80 text-white text-sm py-1 px-2 rounded">Marcar como lido (+XP)</button>
-        </div>
-        <div class="bg-bg rounded p-3 border border-border">
-          <h3 class="font-medium mb-1">Gestão de Expectativas – Primeira Fatura</h3>
-          <button class="mark-read btn-read bg-primary hover:bg-primary/80 text-white text-sm py-1 px-2 rounded">Marcar como lido (+XP)</button>
+        <div>
+          <span class="font-bold tracking-tight text-white text-base sm:text-lg">Portal CS Energia Solar</span>
+          <span class="hidden sm:inline-block ml-2 text-[11px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/25">SunWise</span>
         </div>
       </div>
-      <div id="pilar-b" class="tab-content hidden space-y-2">
-        <p class="text-text">[Conteúdo comparativo Cliente vs. Empresa – 5 áreas críticas] (placeholder)</p>
+
+      <div class="flex items-center gap-3">
+        <div id="xp-display" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-900 border border-white/10 text-xs sm:text-sm">
+          <span class="text-amber-400">⚡</span>
+          <span class="text-slate-400">XP:</span>
+          <span class="font-mono font-bold text-white" id="xp-value">0</span>
+        </div>
+        <span id="sub-status" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/25">
+          Não assinante
+        </span>
       </div>
-      <div id="pilar-c" class="tab-content hidden space-y-2">
-        <p class="text-text">[Timeline dos 4 Rituais Pós‑Venda] (placeholder)</p>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 sm:px-6 py-8">
+    <!-- Hero Banner -->
+    <div class="mb-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div>
+        <p class="text-xs font-semibold uppercase tracking-widest text-emerald-400 mb-1">Customer Success &amp; Performance</p>
+        <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white" id="welcome-msg">{{ welcome }}</h1>
+        <p class="text-sm text-slate-400 mt-1">Acompanhe a saúde da sua usina, simule expansões e acumule XP com boas práticas.</p>
+      </div>
+      <div class="glass-card rounded-2xl px-4 py-3 flex items-center gap-4 self-start sm:self-auto">
+        <div>
+          <p class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Saúde da Usina</p>
+          <p class="text-xl font-mono font-bold text-emerald-400" id="plant-health-value">{{ plant_health | default(88) }}%</p>
+        </div>
+        <div class="h-8 w-px bg-white/10"></div>
+        <div>
+          <p class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Multiplicador</p>
+          <p class="text-xl font-mono font-bold text-amber-400" id="multiplier-value">{{ multiplier | default(1.0) }}x</p>
+        </div>
       </div>
     </div>
 
-    <!-- Sobre o Projeto -->
-    <div class="bg-card rounded-lg shadow-md p-6 border border-border">
-      <h2 class="text-xl font-semibold mb-4 text-primary">Sobre o Projeto</h2>
-      <p>Este portal demonstra cálculo de dimensionamento e análise financeira para sistemas solares.</p>
-      <p class="mt-2">Confira o <a href="https://github.com/gabrielfranca0901/portal-cs-energia-solar-python" class="text-primary underline" target="_blank">repositório no GitHub</a> para mais detalhes.</p>
+    <!-- Main 2-Column Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <!-- Left Column -->
+      <div class="lg:col-span-6 space-y-6">
+        <!-- Upsell Card: Plano Solar Care+ -->
+        <section id="care-card" class="relative overflow-hidden rounded-2xl p-6 bg-gradient-to-br from-emerald-950/70 via-slate-900/90 to-slate-900 border border-emerald-500/30 shadow-xl shadow-emerald-950/30">
+          <div class="flex items-center justify-between mb-3">
+            <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">
+              ★ Proteção Premium
+            </span>
+            <span class="text-xs font-semibold text-emerald-300 bg-emerald-500/20 px-2.5 py-1 rounded-full">Economize 30%</span>
+          </div>
+          <h2 class="text-xl font-bold text-white mb-2">Plano Solar Care+</h2>
+          <p class="text-sm text-slate-300 mb-4 leading-relaxed">
+            Manutenção trimestral para garantir <strong class="text-emerald-400">+15% de eficiência</strong> e proteção contínua da sua usina.
+          </p>
+          <ul class="space-y-2 text-sm text-slate-300 mb-5">
+            <li class="flex items-center gap-2.5">
+              <span class="w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-xs">✓</span>
+              Limpeza técnica dos módulos
+            </li>
+            <li class="flex items-center gap-2.5">
+              <span class="w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-xs">✓</span>
+              Vistoria completa dos painéis
+            </li>
+            <li class="flex items-center gap-2.5">
+              <span class="w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-xs">✓</span>
+              Inspeção elétrica e de conexões
+            </li>
+          </ul>
+          <div class="flex items-baseline gap-2 mb-5 p-3 rounded-xl bg-black/25 border border-white/5">
+            <span class="text-lg font-bold text-white">R$ 89,90/mês</span>
+            <span class="text-xs text-slate-400">ou R$ 249,00/trimestre (avulsa: R$ 360,00)</span>
+          </div>
+          <button id="subscribe-btn" class="w-full bg-gradient-to-r from-emerald-500 to-emerald-400 hover:from-emerald-400 hover:to-emerald-300 text-slate-950 font-bold py-3 px-4 rounded-xl transition-all shadow-lg shadow-emerald-500/20 cursor-pointer">
+            Assinar Plano Preventivo (+500 XP)
+          </button>
+        </section>
+
+        <!-- Dimensionamento Fotovoltaico -->
+        <section class="glass-card rounded-2xl p-6 shadow-xl">
+          <div class="flex items-center gap-2.5 mb-4">
+            <div class="w-8 h-8 rounded-lg bg-amber-500/15 text-amber-400 flex items-center justify-center">⚡</div>
+            <h2 class="text-lg font-bold text-white">Dimensionamento Fotovoltaico</h2>
+          </div>
+          <form id="calc-form" class="space-y-4">
+            <label class="block">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Capacidade desejada (kW)</span>
+              <input
+                type="number"
+                step="0.5"
+                min="0.5"
+                max="20"
+                name="installed_kw"
+                placeholder="Ex: 5.0"
+                required
+                class="mt-1.5 block w-full rounded-xl bg-slate-950/80 border border-white/10 px-4 py-2.5 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500 transition"
+              />
+            </label>
+            <button type="submit" class="w-full bg-slate-800 hover:bg-emerald-500 hover:text-slate-950 text-white font-semibold py-2.5 px-4 rounded-xl border border-white/10 hover:border-emerald-400 transition-all cursor-pointer">
+              Calcular Simulação
+            </button>
+          </form>
+
+          <div id="result" class="mt-5 hidden">
+            <div class="grid grid-cols-2 gap-3 mb-4">
+              <div class="p-3 rounded-xl bg-slate-950/70 border border-white/5">
+                <p class="text-[11px] uppercase tracking-wider text-slate-400">Produção Anual</p>
+                <p class="text-base font-mono font-bold text-white mt-0.5"><span id="yearly_kwh"></span> kWh</p>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-950/70 border border-white/5">
+                <p class="text-[11px] uppercase tracking-wider text-slate-400">Investimento</p>
+                <p class="text-base font-mono font-bold text-white mt-0.5">US$ <span id="investment"></span></p>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-950/70 border border-white/5">
+                <p class="text-[11px] uppercase tracking-wider text-slate-400">Economia Anual</p>
+                <p class="text-base font-mono font-bold text-emerald-400 mt-0.5">US$ <span id="annual_savings"></span></p>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-950/70 border border-white/5">
+                <p class="text-[11px] uppercase tracking-wider text-slate-400">ROI (25 anos)</p>
+                <p class="text-base font-mono font-bold text-amber-400 mt-0.5"><span id="roi"></span>%</p>
+              </div>
+            </div>
+            <button id="copy-msg" class="w-full bg-slate-900 hover:bg-slate-800 border border-emerald-500/30 text-emerald-400 text-sm font-semibold py-2 px-3 rounded-xl transition cursor-pointer">
+              Copiar Resumo da Simulação
+            </button>
+          </div>
+        </section>
+      </div>
+
+      <!-- Right Column -->
+      <div class="lg:col-span-6 space-y-6">
+        <!-- Hub de Boas Práticas (3 pilares) -->
+        <section class="glass-card rounded-2xl p-6 shadow-xl">
+          <div class="flex items-center justify-between mb-4">
+            <div class="flex items-center gap-2.5">
+              <div class="w-8 h-8 rounded-lg bg-emerald-500/15 text-emerald-400 flex items-center justify-center">📘</div>
+              <h2 class="text-lg font-bold text-white">Hub de Boas Práticas</h2>
+            </div>
+            <span class="text-xs text-slate-400">3 Pilares</span>
+          </div>
+
+          <!-- Pill Tabs -->
+          <div class="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-slate-950/80 border border-white/5 mb-5">
+            <button class="tab-btn px-3 py-2 text-xs sm:text-sm font-semibold rounded-lg text-slate-300 transition focus:outline-none cursor-pointer" data-target="pilar-a">Pilar A</button>
+            <button class="tab-btn px-3 py-2 text-xs sm:text-sm font-semibold rounded-lg text-slate-300 transition focus:outline-none cursor-pointer" data-target="pilar-b">Pilar B</button>
+            <button class="tab-btn px-3 py-2 text-xs sm:text-sm font-semibold rounded-lg text-slate-300 transition focus:outline-none cursor-pointer" data-target="pilar-c">Pilar C</button>
+          </div>
+
+          <div id="pilar-a" class="tab-content hidden space-y-3">
+            <div class="bg-slate-950/60 rounded-xl p-4 border border-white/5 flex items-center justify-between gap-3">
+              <div>
+                <h3 class="font-semibold text-white text-sm">Onboarding Pós‑Homologação</h3>
+                <p class="text-xs text-slate-400 mt-0.5">Primeiros passos após a conexão da usina.</p>
+              </div>
+              <button class="mark-read btn-read shrink-0 bg-emerald-500/15 hover:bg-emerald-500 text-emerald-400 hover:text-slate-950 border border-emerald-500/30 text-xs font-bold py-1.5 px-3 rounded-lg transition cursor-pointer">
+                Marcar lido (+XP)
+              </button>
+            </div>
+            <div class="bg-slate-950/60 rounded-xl p-4 border border-white/5 flex items-center justify-between gap-3">
+              <div>
+                <h3 class="font-semibold text-white text-sm">Monitoramento Proativo (NOC)</h3>
+                <p class="text-xs text-slate-400 mt-0.5">Como acompanhamos alertas de geração.</p>
+              </div>
+              <button class="mark-read btn-read shrink-0 bg-emerald-500/15 hover:bg-emerald-500 text-emerald-400 hover:text-slate-950 border border-emerald-500/30 text-xs font-bold py-1.5 px-3 rounded-lg transition cursor-pointer">
+                Marcar lido (+XP)
+              </button>
+            </div>
+            <div class="bg-slate-950/60 rounded-xl p-4 border border-white/5 flex items-center justify-between gap-3">
+              <div>
+                <h3 class="font-semibold text-white text-sm">Gestão de Expectativas – Primeira Fatura</h3>
+                <p class="text-xs text-slate-400 mt-0.5">Entenda créditos, TUSD e compensação.</p>
+              </div>
+              <button class="mark-read btn-read shrink-0 bg-emerald-500/15 hover:bg-emerald-500 text-emerald-400 hover:text-slate-950 border border-emerald-500/30 text-xs font-bold py-1.5 px-3 rounded-lg transition cursor-pointer">
+                Marcar lido (+XP)
+              </button>
+            </div>
+          </div>
+
+          <div id="pilar-b" class="tab-content hidden">
+            <div class="bg-slate-950/60 rounded-xl p-4 border border-white/5 text-sm text-slate-300">
+              <p class="font-semibold text-white mb-1">Comparativo Cliente vs. Empresa</p>
+              <p class="text-slate-400 text-xs">Responsabilidades e boas práticas nas 5 áreas críticas de operação da usina.</p>
+            </div>
+          </div>
+
+          <div id="pilar-c" class="tab-content hidden">
+            <div class="bg-slate-950/60 rounded-xl p-4 border border-white/5 text-sm text-slate-300">
+              <p class="font-semibold text-white mb-1">Timeline dos 4 Rituais Pós‑Venda</p>
+              <p class="text-slate-400 text-xs">Acompanhamento trimestral, revisão de performance e suporte preventivo.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Sobre o Projeto -->
+        <section class="glass-card rounded-2xl p-6 shadow-xl">
+          <h2 class="text-base font-bold text-white mb-2">Sobre o Projeto</h2>
+          <p class="text-sm text-slate-400 leading-relaxed">
+            Este portal demonstra cálculo de dimensionamento, análise financeira e gamificação de Customer Success para sistemas solares fotovoltaicos.
+          </p>
+          <a href="https://github.com/gabrielfranca0901/portal-cs-energia-solar-python" class="inline-flex items-center gap-1.5 mt-3 text-xs font-semibold text-emerald-400 hover:text-emerald-300 transition" target="_blank">
+            Ver repositório no GitHub →
+          </a>
+        </section>
+      </div>
     </div>
-  </div>
+  </main>
 
   <!-- Modal for subscription -->
-  <div id="modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center hidden">
-    <div class="bg-card rounded-lg p-6 w-80">
-      <h3 class="text-lg font-semibold mb-2 text-primary">Assinar Plano Solar Care+</h3>
-      <label class="block mb-2">
-        <span class="text-text">Tipo de plano</span>
-        <select id="plan-select" class="mt-1 block w-full bg-bg border border-border text-text rounded">
+  <div id="modal" class="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 hidden">
+    <div class="glass-card rounded-2xl p-6 w-full max-w-sm shadow-2xl border border-white/10">
+      <h3 class="text-lg font-bold mb-1 text-white">Assinar Plano Solar Care+</h3>
+      <p class="text-xs text-slate-400 mb-4">Escolha a periodicidade para ativar o multiplicador 1.5x.</p>
+      <label class="block mb-4">
+        <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Tipo de plano</span>
+        <select id="plan-select" class="mt-1.5 block w-full bg-slate-950 border border-white/10 text-white rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/50">
           <option value="monthly">Mensal (R$ 89,90)</option>
           <option value="quarterly">Trimestral (R$ 249,00)</option>
         </select>
       </label>
-      <button id="confirm-subscribe" class="w-full bg-primary hover:bg-primary/80 text-white py-2 rounded-md mb-2">Confirmar</button>
-      <button id="close-modal" class="w-full bg-card hover:bg-card/80 border border-primary text-primary py-2 rounded-md">Cancelar</button>
+      <div class="space-y-2">
+        <button id="confirm-subscribe" class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold py-2.5 rounded-xl transition cursor-pointer">Confirmar Assinatura</button>
+        <button id="close-modal" class="w-full bg-slate-900 hover:bg-slate-800 border border-white/10 text-slate-300 py-2.5 rounded-xl text-sm transition cursor-pointer">Cancelar</button>
+      </div>
     </div>
   </div>
 
   <!-- Toast container -->
-  <div id="toast" class="fixed bottom-4 right-4 bg-primary text-bg px-4 py-2 rounded shadow-md opacity-0 transition-opacity duration-300"></div>
+  <div id="toast" class="fixed bottom-5 right-5 z-50 bg-emerald-500 text-slate-950 font-bold text-sm px-4 py-2.5 rounded-xl shadow-xl shadow-emerald-500/25 opacity-0 pointer-events-none transition-opacity duration-300"></div>
 
   <script>
-    // Fetch and render gamification state on load
     async function loadState() {
       const res = await fetch('/api/gamification/state');
       const data = await res.json();
       document.getElementById('xp-value').textContent = data.xp;
       document.getElementById('sub-status').textContent = data.subscribed ? 'Assinante Protegido' : 'Não assinante';
+      if (data.plantHealth !== undefined) {
+        document.getElementById('plant-health-value').textContent = data.plantHealth + '%';
+      }
+      if (data.multiplier !== undefined) {
+        document.getElementById('multiplier-value').textContent = data.multiplier + 'x';
+      }
     }
     loadState();
 
-    // Toast helper
     function showToast(msg) {
       const toast = document.getElementById('toast');
       toast.textContent = msg;
@@ -148,7 +306,6 @@
       setTimeout(() => { toast.classList.remove('opacity-100'); toast.classList.add('opacity-0'); }, 3000);
     }
 
-    // Subscription flow
     const subscribeBtn = document.getElementById('subscribe-btn');
     const modal = document.getElementById('modal');
     const closeModal = document.getElementById('close-modal');
@@ -161,8 +318,14 @@
       modal.classList.add('hidden');
       await loadState();
       showToast('Usina Blindada 🛡️ (+500 XP)');
-      // Update card status
-      document.getElementById('care-card').innerHTML = `<h2 class="text-xl font-semibold mb-2 text-primary">Plano Solar Care+ (Ativo)</h2><p class="mb-2 text-primary">Multiplicador de pontos 1.5x ativo.</p><button id="complete-visit" class="w-full bg-primary hover:bg-primary/80 text-white py-2 rounded-md">Concluir Visita Trimestral (+250 XP)</button>`;
+      document.getElementById('care-card').innerHTML = `
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">✓ Assinatura Ativa</span>
+          <span class="text-xs font-mono font-bold text-amber-400">1.5x XP</span>
+        </div>
+        <h2 class="text-xl font-bold text-white mb-2">Plano Solar Care+ (Ativo)</h2>
+        <p class="text-sm text-slate-300 mb-5">Multiplicador de pontos 1.5x ativo em todas as ações do portal.</p>
+        <button id="complete-visit" class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold py-3 rounded-xl transition cursor-pointer">Concluir Visita Trimestral (+250 XP)</button>`;
       document.getElementById('complete-visit').addEventListener('click', async () => {
         await fetch('/api/gamification/complete-visit', { method: 'POST' });
         await loadState();
@@ -170,7 +333,6 @@
       });
     });
 
-    // Tab navigation for Hub
     const tabs = document.querySelectorAll('.tab-btn');
     const contents = document.querySelectorAll('.tab-content');
     tabs.forEach(tab => {
@@ -178,25 +340,23 @@
         const target = tab.getAttribute('data-target');
         contents.forEach(c => c.classList.add('hidden'));
         document.getElementById(target).classList.remove('hidden');
-        tabs.forEach(t => t.classList.remove('border-b-2', 'border-primary'));
-        tab.classList.add('border-b-2', 'border-primary');
+        tabs.forEach(t => t.classList.remove('bg-emerald-500', 'text-slate-950'));
+        tab.classList.add('bg-emerald-500', 'text-slate-950');
       });
     });
-    // Activate first tab by default
     tabs[0].click();
 
-    // Mark as read buttons (adds XP using multiplier)
     document.querySelectorAll('.mark-read').forEach(btn => {
       btn.addEventListener('click', async () => {
         await fetch('/api/gamification/add-xp', { method: 'POST', body: new URLSearchParams({ amount: 100 }) });
         await loadState();
         btn.disabled = true;
-        btn.textContent = 'Lido (+XP)';
+        btn.textContent = 'Lido ✓';
+        btn.classList.add('opacity-50', 'cursor-not-allowed');
         showToast('Conteúdo lido (+100 XP)');
       });
     });
 
-    // Existing calculator logic (unchanged)
     const form = document.getElementById('calc-form');
     const resultDiv = document.getElementById('result');
     const copyBtn = document.getElementById('copy-msg');
@@ -218,7 +378,7 @@
         `💰 Investimento: US$ ${document.getElementById('investment').textContent}\n` +
         `💡 Economia anual: US$ ${document.getElementById('annual_savings').textContent}\n` +
         `📈 ROI (25 anos): ${document.getElementById('roi').textContent}%`;
-      navigator.clipboard.writeText(msg).then(() => alert('Mensagem copiada!'));
+      navigator.clipboard.writeText(msg).then(() => showToast('Resumo copiado!'));
     });
   </script>
 </body>
