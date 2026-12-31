@@ -132,52 +132,90 @@
           </button>
         </section>
 
-        <!-- Dimensionamento Fotovoltaico -->
+        <!-- Dimensionamento Fotovoltaico por Consumo -->
         <section class="glass-card rounded-2xl p-6 shadow-xl">
-          <div class="flex items-center gap-2.5 mb-4">
-            <div class="w-8 h-8 rounded-lg bg-amber-500/15 text-amber-400 flex items-center justify-center">⚡</div>
-            <h2 class="text-lg font-bold text-white">Dimensionamento Fotovoltaico</h2>
-          </div>
-          <form id="calc-form" class="space-y-4">
-            <label class="block">
-              <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Capacidade desejada (kW)</span>
-              <input
-                type="number"
-                step="0.5"
-                min="0.5"
-                max="20"
-                name="installed_kw"
-                placeholder="Ex: 5.0"
-                required
-                class="mt-1.5 block w-full rounded-xl bg-slate-950/80 border border-white/10 px-4 py-2.5 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500 transition"
-              />
-            </label>
-            <button type="submit" class="w-full bg-slate-800 hover:bg-emerald-500 hover:text-slate-950 text-white font-semibold py-2.5 px-4 rounded-xl border border-white/10 hover:border-emerald-400 transition-all cursor-pointer">
-              Calcular Simulação
-            </button>
-          </form>
-
-          <div id="result" class="mt-5 hidden">
-            <div class="grid grid-cols-2 gap-3 mb-4">
-              <div class="p-3 rounded-xl bg-slate-950/70 border border-white/5">
-                <p class="text-[11px] uppercase tracking-wider text-slate-400">Produção Anual</p>
-                <p class="text-base font-mono font-bold text-white mt-0.5"><span id="yearly_kwh"></span> kWh</p>
-              </div>
-              <div class="p-3 rounded-xl bg-slate-950/70 border border-white/5">
-                <p class="text-[11px] uppercase tracking-wider text-slate-400">Investimento</p>
-                <p class="text-base font-mono font-bold text-white mt-0.5">US$ <span id="investment"></span></p>
-              </div>
-              <div class="p-3 rounded-xl bg-slate-950/70 border border-white/5">
-                <p class="text-[11px] uppercase tracking-wider text-slate-400">Economia Anual</p>
-                <p class="text-base font-mono font-bold text-emerald-400 mt-0.5">US$ <span id="annual_savings"></span></p>
-              </div>
-              <div class="p-3 rounded-xl bg-slate-950/70 border border-white/5">
-                <p class="text-[11px] uppercase tracking-wider text-slate-400">ROI (25 anos)</p>
-                <p class="text-base font-mono font-bold text-amber-400 mt-0.5"><span id="roi"></span>%</p>
+          <div class="flex items-center justify-between mb-4">
+            <div class="flex items-center gap-2.5">
+              <div class="w-8 h-8 rounded-lg bg-amber-500/15 text-amber-400 flex items-center justify-center">⚡</div>
+              <div>
+                <h2 class="text-lg font-bold text-white">Calculadora Fotovoltaica</h2>
+                <p class="text-[11px] text-slate-400">Conta em R$ · 5,2 h sol pleno · 80% eficiência</p>
               </div>
             </div>
-            <button id="copy-msg" class="w-full bg-slate-900 hover:bg-slate-800 border border-emerald-500/30 text-emerald-400 text-sm font-semibold py-2 px-3 rounded-xl transition cursor-pointer">
-              Copiar Resumo da Simulação
+          </div>
+
+          <div class="space-y-5">
+            <div>
+              <label for="conta-input" class="text-xs font-semibold uppercase tracking-wider text-slate-400">Valor da Conta de Luz (R$/mês)</label>
+              <p id="conta-display" class="text-3xl font-mono font-bold text-emerald-400 mt-1">R$ 600,00</p>
+              <input id="conta-input" type="number" min="0" step="10" value="600" class="mt-2.5 block w-full rounded-xl bg-slate-950/80 border border-white/10 px-4 py-2 text-white font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500 transition" />
+              <input id="conta-slider" type="range" min="0" max="5000" step="10" value="600" class="mt-3 w-full accent-emerald-500 cursor-pointer" />
+              <p class="mt-1.5 text-xs text-slate-400">
+                Equivalente a aprox. <strong id="consumo-kwh" class="text-white">631 kWh/mês</strong> (tarifa R$ 0,95/kWh).
+              </p>
+            </div>
+
+            <div>
+              <p class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Tipo de ligação</p>
+              <div class="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-slate-950/80 border border-white/5">
+                <button type="button" class="lig-btn px-3 py-1.5 text-xs font-semibold rounded-lg text-slate-300 transition cursor-pointer" data-lig="mono">Mono</button>
+                <button type="button" class="lig-btn px-3 py-1.5 text-xs font-semibold rounded-lg bg-emerald-500 text-slate-950 transition cursor-pointer" data-lig="bi">Bi</button>
+                <button type="button" class="lig-btn px-3 py-1.5 text-xs font-semibold rounded-lg text-slate-300 transition cursor-pointer" data-lig="tri">Tri</button>
+              </div>
+              <p id="taxa-minima" class="mt-1.5 text-xs text-slate-400">Taxa mínima: 50 kWh/mês · R$ 47,50/mês</p>
+            </div>
+
+            <!-- 4 KPIs Técnicos -->
+            <div class="grid grid-cols-2 gap-3">
+              <div class="p-3 rounded-xl bg-slate-950/70 border border-white/5">
+                <p class="text-[11px] uppercase tracking-wider text-slate-400">Potência do Sistema</p>
+                <p class="text-base font-mono font-bold text-white mt-0.5" id="calc-kwp">4.95 kWp</p>
+                <p class="text-[11px] text-slate-400" id="calc-comp">581,6 kWh compensáveis</p>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-950/70 border border-white/5">
+                <p class="text-[11px] uppercase tracking-wider text-slate-400">Painéis Solares</p>
+                <p class="text-base font-mono font-bold text-white mt-0.5" id="calc-paineis">9 un.</p>
+                <p class="text-[11px] text-slate-400">Módulos de 550 W</p>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-950/70 border border-white/5">
+                <p class="text-[11px] uppercase tracking-wider text-slate-400">Área de Telhado</p>
+                <p class="text-base font-mono font-bold text-white mt-0.5" id="calc-area">26.9 m²</p>
+                <p class="text-[11px] text-slate-400">Inclui 15% circulação</p>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-950/70 border border-white/5">
+                <p class="text-[11px] uppercase tracking-wider text-slate-400">Inversor Recomendado</p>
+                <p class="text-base font-mono font-bold text-white mt-0.5" id="calc-inversor">5 kW</p>
+                <p class="text-[11px] text-slate-400" id="calc-ccca">Relação CC/CA: 0.99</p>
+              </div>
+            </div>
+
+            <!-- Investimento & Economias -->
+            <div class="p-4 rounded-xl bg-gradient-to-r from-emerald-500/20 to-amber-500/15 border border-emerald-500/30">
+              <p class="text-[11px] uppercase tracking-wider text-emerald-300 font-semibold">Investimento Estimado</p>
+              <p class="text-2xl font-mono font-bold text-white mt-0.5" id="calc-investimento">R$ 20.790</p>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div class="p-3 rounded-xl bg-slate-950/70 border border-white/5">
+                <p class="text-[11px] uppercase tracking-wider text-slate-400">Economia Mensal</p>
+                <p class="text-base font-mono font-bold text-emerald-400 mt-0.5" id="calc-eco-mensal">R$ 552,50</p>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-950/70 border border-white/5">
+                <p class="text-[11px] uppercase tracking-wider text-slate-400">Acumulada · 25 Anos</p>
+                <p class="text-base font-mono font-bold text-amber-400 mt-0.5" id="calc-eco-25">R$ 337.727</p>
+              </div>
+            </div>
+
+            <!-- Exemplo Prático Dinâmico -->
+            <div class="p-4 rounded-xl bg-slate-950/60 border border-white/10">
+              <p class="text-[11px] uppercase tracking-wider text-amber-400 font-semibold">Exemplo Prático Dinâmico</p>
+              <p class="text-base font-bold text-white mt-1" id="calc-bem-nome">🚗 Carro 0km popular</p>
+              <p class="text-xs text-slate-400" id="calc-bem-valor">Valor de referência: R$ 75.000</p>
+              <p class="text-sm text-slate-200 mt-2 leading-relaxed" id="calc-impacto"></p>
+            </div>
+
+            <button id="copy-whatsapp" type="button" class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold py-2.5 px-4 rounded-xl transition cursor-pointer">
+              Copiar argumento para WhatsApp
             </button>
           </div>
         </section>
@@ -357,29 +395,96 @@
       });
     });
 
-    const form = document.getElementById('calc-form');
-    const resultDiv = document.getElementById('result');
-    const copyBtn = document.getElementById('copy-msg');
-    form.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const data = new FormData(form);
-      const response = await fetch('/api/calcular-solar', { method: 'POST', body: data });
-      const json = await response.json();
-      if (json.error) { alert(json.error); return; }
-      document.getElementById('yearly_kwh').textContent = Number(json.yearly_kwh).toLocaleString(undefined, {maximumFractionDigits:0});
-      document.getElementById('investment').textContent = Number(json.investment).toLocaleString(undefined, {maximumFractionDigits:0});
-      document.getElementById('annual_savings').textContent = Number(json.annual_savings).toLocaleString(undefined, {maximumFractionDigits:0});
-      document.getElementById('roi').textContent = Number(json.roi).toFixed(1);
-      resultDiv.classList.remove('hidden');
+    // Calculadora Fotovoltaica por Consumo (porta exata de solar.ts + conta-solar.ts)
+    const HSP = 5.2, PERFORMANCE = 0.8, PAINEL_W = 550, AREA_PAINEL_M2 = 2.6, CUSTO_KWP = 4200, TARIFA = 0.95;
+    const DISPONIBILIDADE = { mono: 30, bi: 50, tri: 100 };
+    const INVERSORES = [3, 5, 6, 8, 10, 12, 15, 20, 25, 30, 40, 50, 75];
+    let currentLig = 'bi';
+    let lastArgumento = '';
+
+    const fmtBRL = (v, dec = 0) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', minimumFractionDigits: dec, maximumFractionDigits: dec });
+
+    function bemEquivalente(conta) {
+      if (conta <= 500) return { icon: '🏍️', nome: 'Moto 0km', argumento: 'uma moto 0km', valor: 18000 };
+      if (conta <= 1200) return { icon: '🚗', nome: 'Carro 0km popular', argumento: 'um carro novo', valor: 75000 };
+      if (conta <= 2500) return { icon: '🚙', nome: 'SUV 0km', argumento: 'um SUV 0km', valor: 140000 };
+      return { icon: '🏢', nome: 'Imóvel / Sala Comercial', argumento: 'um imóvel ou sala comercial', valor: 300000 };
+    }
+
+    function updateCalculadora(valor) {
+      const conta = Number.isFinite(valor) ? Math.max(0, valor) : 0;
+      const consumo = conta / TARIFA;
+      const disp = DISPONIBILIDADE[currentLig];
+      const compensavel = Math.max(consumo - disp, 0);
+      const kwpBruto = compensavel / (HSP * 30 * PERFORMANCE);
+      const paineis = Math.max(Math.ceil((kwpBruto * 1000) / PAINEL_W), compensavel > 0 ? 1 : 0);
+      const kwp = (paineis * PAINEL_W) / 1000;
+      const area = paineis * AREA_PAINEL_M2 * 1.15;
+      const inversor = INVERSORES.find(i => i >= kwp / 1.25) ?? 75;
+      const investimento = kwp * CUSTO_KWP;
+      const contaDepois = disp * TARIFA;
+      const economiaMensal = Math.max(0, conta - contaDepois);
+      const bem = bemEquivalente(conta);
+
+      let acumulado = 0;
+      let anosEquivalencia = null;
+      for (let ano = 0; ano < 25; ano++) {
+        const ecoAnual = economiaMensal * 12 * Math.pow(1.06, ano) * Math.pow(0.995, ano);
+        if (anosEquivalencia === null && ecoAnual > 0 && acumulado + ecoAnual >= bem.valor) {
+          anosEquivalencia = ano + (bem.valor - acumulado) / ecoAnual;
+        }
+        acumulado += ecoAnual;
+      }
+
+      const tempo = anosEquivalencia === null ? null : anosEquivalencia.toLocaleString('pt-BR', { maximumFractionDigits: 1 });
+      const impacto = tempo === null
+        ? `Com uma conta de ${fmtBRL(conta)}/mês, a economia projetada não alcança o valor de ${bem.argumento} em 25 anos.`
+        : `Com uma conta de ${fmtBRL(conta)}/mês, em aproximadamente ${tempo} anos você economiza o valor de ${bem.argumento}.`;
+
+      lastArgumento = `${impacto} Consumo estimado: ${Math.round(consumo)} kWh/mês, com tarifa de R$ 0,95/kWh. Sistema recomendado: ${kwp.toFixed(2)} kWp, ${paineis} módulos de 550 W e inversor de ${inversor} kW. Economia mensal líquida estimada: ${fmtBRL(economiaMensal)}, descontando ${fmtBRL(contaDepois)} de disponibilidade da rede. Economia acumulada em 25 anos: ${fmtBRL(acumulado)} (reajuste de 6% a.a. e degradação de 0,5% a.a.). Investimento estimado: ${fmtBRL(investimento)}.`;
+
+      document.getElementById('conta-display').textContent = fmtBRL(conta, 2);
+      document.getElementById('consumo-kwh').textContent = `${Math.floor(consumo).toLocaleString('pt-BR')} kWh/mês`;
+      document.getElementById('taxa-minima').textContent = `Taxa mínima: ${disp} kWh/mês · ${fmtBRL(contaDepois, 2)}/mês`;
+      document.getElementById('calc-kwp').textContent = `${kwp.toFixed(2)} kWp`;
+      document.getElementById('calc-comp').textContent = `${compensavel.toLocaleString('pt-BR', { maximumFractionDigits: 1 })} kWh compensáveis/mês`;
+      document.getElementById('calc-paineis').textContent = `${paineis} un.`;
+      document.getElementById('calc-area').textContent = `${area.toFixed(1)} m²`;
+      document.getElementById('calc-inversor').textContent = paineis > 0 ? `${inversor} kW` : 'Não necessário';
+      document.getElementById('calc-ccca').textContent = paineis > 0 ? `Relação CC/CA: ${(kwp / inversor).toFixed(2)} (máx. 1,25)` : 'Abaixo da taxa mínima';
+      document.getElementById('calc-investimento').textContent = fmtBRL(investimento);
+      document.getElementById('calc-eco-mensal').textContent = fmtBRL(economiaMensal, 2);
+      document.getElementById('calc-eco-25').textContent = fmtBRL(acumulado);
+      document.getElementById('calc-bem-nome').textContent = `${bem.icon} ${bem.nome}`;
+      document.getElementById('calc-bem-valor').textContent = `Valor de referência: ${fmtBRL(bem.valor)}`;
+      document.getElementById('calc-impacto').textContent = impacto;
+    }
+
+    const contaInput = document.getElementById('conta-input');
+    const contaSlider = document.getElementById('conta-slider');
+    contaInput.addEventListener('input', (e) => {
+      const v = Math.max(0, Number(e.target.value) || 0);
+      contaSlider.max = Math.max(5000, v);
+      contaSlider.value = v;
+      updateCalculadora(v);
     });
-    copyBtn.addEventListener('click', () => {
-      const msg = `🚀 ${document.getElementById('welcome-msg').textContent}\n` +
-        `⚡ Produção anual: ${document.getElementById('yearly_kwh').textContent} kWh\n` +
-        `💰 Investimento: US$ ${document.getElementById('investment').textContent}\n` +
-        `💡 Economia anual: US$ ${document.getElementById('annual_savings').textContent}\n` +
-        `📈 ROI (25 anos): ${document.getElementById('roi').textContent}%`;
-      navigator.clipboard.writeText(msg).then(() => showToast('Resumo copiado!'));
+    contaSlider.addEventListener('input', (e) => {
+      const v = Number(e.target.value) || 0;
+      contaInput.value = v;
+      updateCalculadora(v);
     });
+    document.querySelectorAll('.lig-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentLig = btn.getAttribute('data-lig');
+        document.querySelectorAll('.lig-btn').forEach(b => b.classList.remove('bg-emerald-500', 'text-slate-950'));
+        btn.classList.add('bg-emerald-500', 'text-slate-950');
+        updateCalculadora(Number(contaInput.value) || 0);
+      });
+    });
+    document.getElementById('copy-whatsapp').addEventListener('click', () => {
+      navigator.clipboard.writeText(lastArgumento).then(() => showToast('Argumento copiado para o WhatsApp!'));
+    });
+    updateCalculadora(600);
   </script>
 </body>
 </html>
